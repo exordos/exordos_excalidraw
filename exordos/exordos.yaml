@@ -1,0 +1,9 @@
+build:
+  elements:
+  - manifest: manifests/excalidraw.yaml.j2
+    artifacts:
+    - script: pack_static.sh
+      flatten: true
+      artifacts:
+      - ../.exordos-static/site/
+  - manifest: manifests/excalidraw_publication.yaml.j2

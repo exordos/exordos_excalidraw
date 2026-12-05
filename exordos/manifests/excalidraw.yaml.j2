@@ -1,0 +1,77 @@
+name: excalidraw
+tags:
+- user
+description: Open-source virtual whiteboard for sketching hand-drawn-style diagrams, wireframes and shapes in the browser, with local-first a
+schema_version: 1
+version: "{{ version }}"
+api_version: v1
+requirements:
+  core:
+    from_version: 0.0.0
+imports:
+  core_lb:
+    element: $core
+    kind: resource
+    link: $core.network.lb.$core_lb
+resources:
+  $core.dns.domains.records:
+    excalidraw_dns:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      domain: b8617d7e-7ad0-4bd3-9cf4-4ee2b7a886b8
+      type: A
+      record:
+        kind: A
+        name: excalidraw
+        address: $core.vs.variables.$excalidraw_realm_ingress_ipv4:value
+  $excalidraw.imports.$core_lb.vhosts:
+    excalidraw_http:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      parent: $excalidraw.imports.$core_lb:uuid
+      domains:
+      - $core.dns.domains.records.$excalidraw_dns:full_name
+      protocol: http
+      port: 80
+  $core.network.lb.$core_lb.vhosts.$excalidraw_http.routes:
+    excalidraw_ui_route:
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      parent: $core.network.lb.$core_lb.vhosts.$excalidraw_http:uuid
+      condition:
+        kind: prefix
+        value: /
+        allowed_ips:
+        - 0.0.0.0/0
+        actions:
+        - kind: local_dir_download
+          is_spa: true
+          url: "{{ element_repository }}/excalidraw/{{ version }}/artifacts/site.tar.zst"
+  $core.vs.variables:
+    excalidraw_realm_ingress_ipv4:
+      name: excalidraw_realm_ingress_ipv4
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      setter:
+        kind: selector
+        selector_strategy: latest
+    excalidraw_realm_public_scheme:
+      name: excalidraw_realm_public_scheme
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      setter:
+        kind: selector
+        selector_strategy: latest
+  $core.vs.values:
+    excalidraw_realm_ingress_ipv4:
+      name: excalidraw_realm_ingress_ipv4
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      variable: $core.vs.variables.$excalidraw_realm_ingress_ipv4:uuid
+      value: 10.20.0.2
+    excalidraw_realm_public_scheme:
+      name: excalidraw_realm_public_scheme
+      project_id: 12345678-c625-4fee-81d5-f691897b8142
+      variable: $core.vs.variables.$excalidraw_realm_public_scheme:uuid
+      value: https
+exports:
+  var_excalidraw_realm_ingress_ipv4:
+    link: $core.vs.variables.$excalidraw_realm_ingress_ipv4
+  var_excalidraw_realm_public_scheme:
+    link: $core.vs.variables.$excalidraw_realm_public_scheme
+  elementizer_publication_route_excalidraw_ui_route:
+    link: $core.network.lb.$core_lb.vhosts.$excalidraw_http.routes.$excalidraw_ui_route

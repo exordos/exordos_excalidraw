@@ -1,0 +1,255 @@
+{
+  "format": 1,
+  "element_name": "excalidraw",
+  "element_version": "0.18.1",
+  "plan": {
+    "element_description": "Open-source virtual whiteboard for sketching hand-drawn-style diagrams, wireframes and shapes in the browser, with local-first a",
+    "source_path": ".",
+    "variables": {},
+    "dependencies": [
+      {
+        "env": {},
+        "need": "Real-time collaboration WebSocket server (separate excalidraw-room project)",
+        "note": "socket.io-client connects to VITE_APP_WS_SERVER_URL only when a room is opened (Collab.tsx:511); empty value leaves the local-first editor fully working. The server is a separate project not part of this tree.",
+        "class": "realtime",
+        "disable": [
+          {
+            "name": "VITE_APP_WS_SERVER_URL",
+            "when": "build",
+            "value": ""
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      },
+      {
+        "env": {},
+        "need": "Scene-persistence / share-link backend (encrypted JSON store)",
+        "note": "Share-link create/get calls VITE_APP_BACKEND_V2_GET_URL/POST_URL (data/index.ts:62-63); upstream uses json.excalidraw.com. Empty values disable share links; scenes still save locally and export to files.",
+        "class": "other",
+        "disable": [
+          {
+            "name": "VITE_APP_BACKEND_V2_GET_URL",
+            "when": "build",
+            "value": ""
+          },
+          {
+            "name": "VITE_APP_BACKEND_V2_POST_URL",
+            "when": "build",
+            "value": ""
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      },
+      {
+        "env": {},
+        "need": "Firebase (Firestore + Cloud Storage) for file/scene persistence",
+        "note": "Configured via VITE_APP_FIREBASE_CONFIG JSON; firebase.ts:41-50 wraps JSON.parse in try/catch, so an empty value is safe and Firebase stays unused.",
+        "class": "storage",
+        "disable": [
+          {
+            "name": "VITE_APP_FIREBASE_CONFIG",
+            "when": "build",
+            "value": ""
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      },
+      {
+        "env": {},
+        "need": "Shape-libraries service (browse and publish shape libraries)",
+        "note": "VITE_APP_LIBRARY_URL links to libraries.excalidraw.com (LibraryMenuBrowseButton.tsx:19); VITE_APP_LIBRARY_BACKEND is the publish endpoint (PublishLibrary.tsx:300). Empty values drop those menu actions; built-in libraries still work.",
+        "class": "other",
+        "disable": [
+          {
+            "name": "VITE_APP_LIBRARY_URL",
+            "when": "build",
+            "value": ""
+          },
+          {
+            "name": "VITE_APP_LIBRARY_BACKEND",
+            "when": "build",
+            "value": ""
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      },
+      {
+        "env": {},
+        "need": "AI diagram-to-code backend",
+        "note": "AI.tsx:41,105 fetches VITE_APP_AI_BACKEND when the AI action is used; empty value makes that action fail harmlessly, everything else unaffected.",
+        "class": "ai",
+        "disable": [
+          {
+            "name": "VITE_APP_AI_BACKEND",
+            "when": "build",
+            "value": ""
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      },
+      {
+        "env": {},
+        "need": "Excalidraw+ commercial service links (landing page, app links, export public key)",
+        "note": "VITE_APP_PLUS_LP / VITE_APP_PLUS_APP are links to the commercial product (AppMainMenu, welcome screen, export-to-Plus); VITE_APP_PLUS_EXPORT_PUBLIC_KEY is its public key. Empty values drop those links; the OSS editor is unaffected.",
+        "class": "other",
+        "disable": [
+          {
+            "name": "VITE_APP_PLUS_LP",
+            "when": "build",
+            "value": ""
+          },
+          {
+            "name": "VITE_APP_PLUS_APP",
+            "when": "build",
+            "value": ""
+          },
+          {
+            "name": "VITE_APP_PLUS_EXPORT_PUBLIC_KEY",
+            "when": "build",
+            "value": ""
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      },
+      {
+        "env": {},
+        "need": "Sentry error reporting",
+        "note": "sentry.ts:10 disables Sentry when VITE_APP_DISABLE_SENTRY is \"true\"; the project's own Docker build (build:app:docker) sets it the same way.",
+        "class": "telemetry",
+        "disable": [
+          {
+            "name": "VITE_APP_DISABLE_SENTRY",
+            "when": "build",
+            "value": "true"
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      },
+      {
+        "env": {},
+        "need": "Analytics usage tracking",
+        "note": "packages/excalidraw/analytics.ts:15 enables tracking only when VITE_APP_ENABLE_TRACKING === \"true\"; set explicitly false because the repo's .env files are loaded by vite build.",
+        "class": "telemetry",
+        "disable": [
+          {
+            "name": "VITE_APP_ENABLE_TRACKING",
+            "when": "build",
+            "value": "false"
+          }
+        ],
+        "element": "",
+        "fallback": "",
+        "provides": "",
+        "required": false,
+        "satisfied_by": "disabled"
+      }
+    ],
+    "services": [],
+    "setup": {
+      "guides": [
+        "node"
+      ],
+      "runtime": "node18",
+      "state_dirs": [],
+      "static_root": "excalidraw-app/build",
+      "build_runtimes": [],
+      "data_disk_size": null,
+      "system_packages": [],
+      "install_commands": [
+        "yarn install --frozen-lockfile --network-timeout 600000",
+        "yarn build:app:docker"
+      ],
+      "migrate_commands": []
+    }
+  },
+  "fingerprint": {
+    "files": {
+      ".codesandbox/Dockerfile": "a692dc8b567e425b510b6f86757f2056ee9d57daa2c08cbae6d96d6fb6904960",
+      ".env.development": "25aa60034f1420c98f96ff2b8e908dbfb1a1a4673b37036e7cad257c3d64194a",
+      ".env.production": "e9c55c4377af40eb8e277807a905dbc31c503982290bad956ee71d94a3b6353f",
+      ".github/workflows/autorelease-excalidraw.yml": "4d4dc24a0acc598a32f341850b14e34e82e3476c6da50d786ea6373eb1777fdd",
+      ".github/workflows/autorelease-preview.yml": "9b950923d49ad531a4e80cfb41afb21e9a57bdf5dcc2681a2560da5809a20664",
+      ".github/workflows/build-docker.yml": "f6cc77763903b1586c3b8a94f45ba9c4c4b20630133efabb47bb3f814ad58725",
+      ".github/workflows/cancel.yml": "f1195dea10075c287e39f63a47ab12062d62be090de573e0e4372cc49bdd98a7",
+      ".github/workflows/lint.yml": "48504523b72010ca7ef0978abf2967f3819bbe72670a6047f92d72eb7df88695",
+      ".github/workflows/locales-coverage.yml": "05399c74e1a56232d50a0a09ebd0630ad1c425fd121bcc2a5872018d730bd786",
+      ".github/workflows/publish-docker.yml": "7c1c8c01a6b70c97c815683631ed2782e1ba72ea9634acf748999a42408e6fe1",
+      ".github/workflows/semantic-pr-title.yml": "fd9b5448d3180b1ffc590359990a4be6df2cdae1c62efa577d7e001a43bdd278",
+      ".github/workflows/sentry-production.yml": "2d6d7c21e83473821f2c8f62d3a38f80f8ec23833dc8bafee254960854ca5d0f",
+      ".github/workflows/size-limit.yml": "aa55ae77333a000d517534226c2d29c96b91d47b329b013563a410a5a54b9f9e",
+      ".github/workflows/test-coverage-pr.yml": "5358d907c29a9c767a5efe5605ca23359980da29386927c2a20148efa7bec549",
+      ".github/workflows/test.yml": "8822ccad12ca87c259121a81ba48942dae707c3bfa77a007d45f4321d058b76d",
+      ".nvmrc": "7ee29791fc17e986b97128845622b077fb45e349fdb80523fac9dba879b4ad60",
+      "Dockerfile": "f73febd4bb9768362fbeffca19b642a27d76daf99d2b9fdd314ba995e1af0c9d",
+      "dev-docs/package.json": "0728961eda46db6293beacad386265cb9e6c4cee281a6501eb833737e5d138bd",
+      "dev-docs/yarn.lock": "abf481c4aa389688aeb684be44404877f1925f36cfef2a3db169969aae6260b0",
+      "docker-compose.yml": "9a1fbf3ce62f7fe603086624cc2ac2cb4ebe5b4b64bd4f29e696907de5e75650",
+      "examples/with-nextjs/package.json": "71e791d77075096cd9d3806ab6eb3f9fa733696282b83b715d28b159fd122058",
+      "examples/with-nextjs/yarn.lock": "03d5bdf2f92a157f46f59334c65cc9c9899bf432bab6854627827c0a8c3c8247",
+      "examples/with-script-in-browser/.codesandbox/Dockerfile": "a692dc8b567e425b510b6f86757f2056ee9d57daa2c08cbae6d96d6fb6904960",
+      "examples/with-script-in-browser/package.json": "22ba3ae33dec6e5d11f0fa0be008e39674d9bf02e5cab102db9e78281dfc9b51",
+      "excalidraw-app/package.json": "77bb9a47b10f88619a99a9dc600ee84b6da4209fcfe62adf3a4c7db99c2d8d3e",
+      "package.json": "9534bc07b85262e5119cef707d5e486acc4afd78e0ee2cc1082370cb10fe94c2",
+      "packages/excalidraw/package.json": "402f54fc7de128b25d22bd4d905fb46dbcdbe2ce6efee567d4da0fc79a29aab1",
+      "packages/math/package.json": "6bdbe8e0c980feb051732563a7f0c869710451e00b99bba1516d50d229f45478",
+      "packages/utils/package.json": "645bf13b23894755ca6d70a7a7fef6bd1ffbec04acd6098763bd90752726042a",
+      "yarn.lock": "5792c886eeec6c42ed65f509605460fb876898ce66cbdd61c28f7e77af9ca463"
+    },
+    "settings": [
+      "DEV",
+      "IS_PREACT",
+      "MODE",
+      "PKG_NAME",
+      "PKG_VERSION",
+      "PROD",
+      "VITE_APP_AI_BACKEND",
+      "VITE_APP_BACKEND_V2_GET_URL",
+      "VITE_APP_BACKEND_V2_POST_URL",
+      "VITE_APP_DEBUG_ENABLE_TEXT_CONTAINER_BOUNDING_BOX",
+      "VITE_APP_DISABLE_SENTRY",
+      "VITE_APP_ENABLE_TRACKING",
+      "VITE_APP_FIREBASE_CONFIG",
+      "VITE_APP_GIT_SHA",
+      "VITE_APP_LIBRARY_BACKEND",
+      "VITE_APP_LIBRARY_URL",
+      "VITE_APP_PLUS_APP",
+      "VITE_APP_PLUS_EXPORT_PUBLIC_KEY",
+      "VITE_APP_PLUS_LP",
+      "VITE_APP_WS_SERVER_URL",
+      "VITE_WORKER_ID"
+    ],
+    "settings_classes": []
+  },
+  "source": {
+    "url": "https://github.com/excalidraw/excalidraw/archive/refs/tags/v0.18.1.tar.gz",
+    "ref": ""
+  }
+}
